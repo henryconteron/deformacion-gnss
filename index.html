@@ -1,0 +1,197 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Velocidades GNSS publicadas del Ecuador respecto del bloque que elijas y tasas de deformación horizontal con su incertidumbre: por grupo de estaciones, triángulos o campo interpolado. Comprobado contra valores publicados.">
+  <title>Deformación GNSS del Ecuador</title>
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="css/estilo.css?v=1">
+</head>
+<body>
+  <header class="cabecera">
+    <div class="contenedor cab-fila">
+      <svg class="logo" viewBox="0 0 64 48" aria-hidden="true">
+        <path class="l-c2" d="M0 34 C 12 30, 20 18, 32 20 C 44 22, 50 34, 64 32 V48 H0 Z"/>
+        <path class="l-falla" d="M10 14 h14 m-5 -4 l5 4 l-5 4 M30 11 h10 m-4 -3 l4 3 l-4 3 M46 9 h6 m-3 -2.5 l3 2.5 l-3 2.5" fill="none"/>
+      </svg>
+      <div class="cab-texto">
+        <h1>Deformación GNSS del Ecuador</h1>
+        <p class="sub">Velocidades publicadas de 111 sitios respecto del bloque que elijas, y cuánto se acorta, se estira y gira la corteza, con su incertidumbre.</p>
+      </div>
+      <details class="menu-informe">
+        <summary>Compartir y datos</summary>
+        <div class="menu">
+          <button id="i-enlace" type="button">Copiar enlace con esta vista</button>
+          <button id="i-csv" type="button">Velocidades en este marco (CSV)</button>
+          <button id="i-strain" type="button">Resultado de strain (CSV)</button>
+          <button id="i-geojson" type="button">Velocidades y strain (GeoJSON)</button>
+          <button id="i-borrar" type="button" class="peligro">Volver al inicio</button>
+        </div>
+      </details>
+    </div>
+    <div class="contenedor"><p class="nota-estado oculta" id="i-nota" aria-live="polite"></p></div>
+  </header>
+
+  <nav class="pestanas" role="tablist" aria-label="Secciones">
+    <div class="contenedor">
+      <button role="tab" data-panel="velocidades" class="activa" aria-selected="true">Velocidades</button>
+      <button role="tab" data-panel="strain" aria-selected="false">Strain</button>
+      <button role="tab" data-panel="perfil" aria-selected="false">Perfil</button>
+      <button role="tab" data-panel="validacion" aria-selected="false">Validación</button>
+      <button role="tab" data-panel="metodologia" aria-selected="false">Metodología</button>
+    </div>
+  </nav>
+
+  <main class="contenedor">
+    <div class="disposicion">
+      <div class="lado-mapa">
+        <div class="tarjeta">
+          <div class="mapa-cont"><div id="mapa" role="application" aria-label="Mapa de velocidades y deformación"></div></div>
+          <div class="leyenda-mapa" id="leyenda"></div>
+          <p class="nota" id="m-nota"></p>
+        </div>
+      </div>
+
+      <div class="lado-panel">
+        <!-- ============ VELOCIDADES ============ -->
+        <section id="velocidades" class="panel activo" role="tabpanel">
+          <div class="tarjeta">
+            <h2>Marco de referencia</h2>
+            <label class="campo">Velocidades respecto de
+              <select id="v-marco">
+                <option value="soam">Sudamérica estable (ITRF2008, Altamimi et al., 2012)</option>
+                <option value="igs">Marco global IGS08, como en la tabla</option>
+                <option value="ajuste">Un bloque definido por tus estaciones</option>
+                <option value="NAW">Bloque Norte de los Andes Oeste (Jarrin et al., 2023)</option>
+                <option value="UIOL">Bloque Quito–Latacunga (Jarrin et al., 2023)</option>
+                <option value="EPSUB">Bloque Subandino (Jarrin et al., 2023)</option>
+                <option value="PFW">Antearco peruano Oeste (Jarrin et al., 2023)</option>
+                <option value="nazca">Placa de Nazca (ITRF2008)</option>
+                <option value="polo">Otro polo de Euler</option>
+              </select></label>
+            <div id="v-ajuste" class="oculto">
+              <p class="nota">Toca estaciones en el mapa para agregarlas o quitarlas. Con dos o más se ajusta el polo que mejor explica su movimiento como bloque rígido, y todo queda respecto de él.</p>
+              <div class="chips" id="v-chips"></div>
+              <div class="acciones"><button class="boton suave mini" id="v-oriente" type="button">Usar la Cuenca Oriente</button><button class="boton suave mini" id="v-limpiar" type="button">Vaciar</button></div>
+            </div>
+            <div id="v-polo" class="oculto rejilla-entradas">
+              <label class="campo">Longitud del polo <span class="con-unidad" data-u="°"><input type="number" id="p-lon" step="0.01"></span></label>
+              <label class="campo">Latitud del polo <span class="con-unidad" data-u="°"><input type="number" id="p-lat" step="0.01"></span></label>
+              <label class="campo">Rotación antihoraria <span class="con-unidad" data-u="°/Ma"><input type="number" id="p-tasa" step="0.001"></span></label>
+              <label class="campo">El polo está dado respecto de <select id="p-rel"><option value="soam">Sudamérica</option><option value="igs">IGS08</option></select></label>
+            </div>
+            <div class="cifras" id="v-cifras"></div>
+            <div id="v-avisos"></div>
+          </div>
+          <div class="tarjeta">
+            <h2>Estaciones</h2>
+            <div class="rejilla-entradas">
+              <label class="campo">Usar si σ Este es de hasta <span class="con-unidad" data-u="mm/año"><input type="number" id="v-smax" min="0.3" max="20" step="0.1"></span></label>
+              <label class="campo">Largo de las flechas <input type="range" id="v-esc" min="1" max="10" step="0.5"></label>
+            </div>
+            <p class="nota" id="v-filtro"></p>
+            <div class="tabla tabla-alta" id="v-tabla"></div>
+          </div>
+          <div class="tarjeta">
+            <details class="desplegable" id="d-propios">
+              <summary>Usar tus propias velocidades</summary>
+              <p class="nota">Una estación por línea: código, longitud, latitud, vE, vN, σE, σN (mm/año). Separadas por comas, tabuladores o espacios.</p>
+              <textarea id="d-texto" rows="6" spellcheck="false" placeholder="QUI1 -78.4936 -0.2152 7.2 10.8 0.3 0.2"></textarea>
+              <label class="campo">Están en el marco <select id="d-marco"><option value="igs">Global (ITRF2008 / IGS08)</option><option value="soam">Sudamérica estable</option></select></label>
+              <div class="acciones"><button class="boton" id="d-usar" type="button">Usar estas</button><button class="boton suave" id="d-volver" type="button">Volver a la tabla publicada</button></div>
+              <div id="d-error"></div>
+            </details>
+          </div>
+        </section>
+
+        <!-- ============ STRAIN ============ -->
+        <section id="strain" class="panel" role="tabpanel">
+          <div class="tarjeta">
+            <h2>Tasa de deformación</h2>
+            <div class="modos chips" id="s-modos">
+              <button type="button" data-modo="grupo">Grupo de estaciones</button>
+              <button type="button" data-modo="tri">Triángulos</button>
+              <button type="button" data-modo="campo">Campo interpolado</button>
+            </div>
+            <div id="b-grupo">
+              <div class="rejilla-entradas">
+                <label class="campo">Zona publicada (Vaca et al., 2019) <select id="s-zona"></select></label>
+                <label class="campo">Pesos <select id="s-pesos"><option value="iguales">Iguales</option><option value="sigma">1/σ² de cada estación</option></select></label>
+              </div>
+              <p class="nota">O arma tu grupo: toca estaciones en el mapa para agregarlas o quitarlas (mínimo 3).</p>
+              <div class="chips" id="s-chips"></div>
+              <div class="acciones"><button class="boton suave mini" id="s-limpiar" type="button">Vaciar el grupo</button></div>
+            </div>
+            <div id="b-tri" class="rejilla-entradas">
+              <label class="campo">Unir estaciones a menos de <span class="con-unidad" data-u="km"><input type="number" id="t-unir" min="0" max="60" step="1"></span></label>
+              <label class="campo">Ángulo mínimo <span class="con-unidad" data-u="°"><input type="number" id="t-ang" min="0" max="40" step="1"></span></label>
+              <label class="campo">Lado máximo <span class="con-unidad" data-u="km"><input type="number" id="t-lado" min="20" max="600" step="10"></span></label>
+            </div>
+            <div id="b-campo" class="rejilla-entradas">
+              <label class="campo">Suma de pesos Wt (más alto, más suave) <input type="number" id="c-wt" min="3" max="32" step="1"></label>
+              <label class="campo">Ocultar donde D pase de <span class="con-unidad" data-u="km"><input type="number" id="c-dmax" min="30" max="300" step="10"></span></label>
+            </div>
+            <label class="campo" id="b-capa">Color del mapa
+              <select id="s-capa">
+                <option value="inv2">Segundo invariante (magnitud total)</option>
+                <option value="dil">Dilatación (azul contracción, rojo extensión)</option>
+                <option value="cort">Cortante máximo</option>
+                <option value="rot">Giro respecto del marco elegido</option>
+                <option value="D">Distancia de suavizado D</option>
+              </select></label>
+          </div>
+          <div class="tarjeta">
+            <h2 id="s-titulo">Resultado</h2>
+            <div class="cifras" id="s-cifras"></div>
+            <div id="s-avisos"></div>
+            <div id="s-comp"></div>
+            <div id="s-detalle"></div>
+            <h3>Sobre una falla vertical</h3>
+            <label class="campo">Rumbo de la falla <span class="con-unidad" data-u="°"><input type="number" id="s-rumbo" min="0" max="180" step="1"></span></label>
+            <div id="s-falla"></div>
+          </div>
+        </section>
+
+        <!-- ============ PERFIL ============ -->
+        <section id="perfil" class="panel" role="tabpanel">
+          <div class="tarjeta">
+            <h2>Perfil</h2>
+            <div class="rejilla-entradas">
+              <label class="campo">Perfil de ejemplo <select id="f-ejemplo"><option value="">El que trazaste</option><option value="1">1, norte: costa a Oriente cerca de 1°S</option><option value="2">2, sur: costa a Oriente cerca de 2°S</option></select></label>
+              <label class="campo">Ancho de la franja <span class="con-unidad" data-u="km"><input type="number" id="f-ancho" min="5" max="500" step="5"></span></label>
+              <label class="campo">Componente <select id="f-comp"><option value="ambas">Las dos</option><option value="par">Paralela al perfil</option><option value="perp">Perpendicular</option></select></label>
+              <label class="campo">Usar hasta esta distancia del corte <span class="con-unidad" data-u="km"><input type="number" id="f-vent" min="10" max="800" step="10"></span></label>
+            </div>
+            <div class="acciones"><button class="boton suave mini" id="f-trazar" type="button">Trazar A y B en el mapa</button></div>
+            <label class="campo">Posición del corte entre los dos lados <input type="range" id="f-corte" min="0" max="1" step="0.005"></label>
+            <div class="grafico-cont" id="f-graf"></div>
+            <p class="nota"><i class="clave par"></i>Paralela, positiva de A hacia B <i class="clave perp"></i>Perpendicular, positiva hacia la izquierda de A→B (el norte si el perfil va al este)</p>
+            <div class="cifras" id="f-cifras"></div>
+            <div id="f-avisos"></div>
+          </div>
+        </section>
+
+        <!-- ============ VALIDACIÓN ============ -->
+        <section id="validacion" class="panel texto" role="tabpanel"><div id="val"></div></section>
+        <!-- ============ METODOLOGÍA ============ -->
+        <section id="metodologia" class="panel texto" role="tabpanel"><div class="tarjeta" id="metodo"></div></section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="contenedor pie-pagina">
+    <p>Código abierto bajo licencia MIT · Velocidades de Tamay et al. (2021), <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> · <a href="https://github.com/henryconteron/deformacion-gnss">Repositorio en GitHub</a> · Ver también el <a href="https://henryconteron.github.io/okada-deformacion/">modelador de Okada</a> y el <a href="https://henryconteron.github.io/mapa-sismos/">mapa de sismos</a></p>
+    <p>Fines académicos. La deformación medida incluye la carga elástica de la subducción: no equivale a tasas de deslizamiento de fallas.</p>
+  </footer>
+
+  <script src="vendor/leaflet/leaflet.js"></script>
+  <script src="vendor/katex/katex.min.js"></script>
+  <script src="js/datos.js?v=1"></script>
+  <script src="js/nucleo.js?v=1"></script>
+  <script src="js/strain.js?v=1"></script>
+  <script src="js/colores.js?v=1"></script>
+  <script src="js/graficos.js?v=1"></script>
+  <script src="js/metodologia.js?v=1"></script>
+  <script src="js/validacion.js?v=1"></script>
+  <script src="js/app.js?v=1"></script>
+</body></html>

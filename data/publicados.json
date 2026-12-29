@@ -1,0 +1,251 @@
+{
+ "nota": "Valores publicados que se usan para comparar. No son datos de entrada del cálculo.",
+ "vaca2019": {
+  "cita": "Vaca et al. (2019), tabla S1 (manuscrito aceptado)",
+  "unidad": "nanostrain/año, extensión positiva; theta = azimut de e2",
+  "zonas": [
+   {
+    "id": 1,
+    "nombre": "Chingual",
+    "est": [
+     "CNJO",
+     "PSTO",
+     "TULC"
+    ],
+    "e1": 25.5,
+    "e2": -20.98,
+    "th": 107.81
+   },
+   {
+    "id": 2,
+    "nombre": "Cosanga",
+    "est": [
+     "AHUA",
+     "ELCH",
+     "HUAC",
+     "LATA",
+     "PAPA",
+     "PUYX",
+     "RIOP"
+    ],
+    "e1": 41.7,
+    "s1": 2.9,
+    "e2": -60.8,
+    "s2": 4.4,
+    "th": 95.8,
+    "sth": 1.3
+   },
+   {
+    "id": 3,
+    "nombre": "Pallatanga",
+    "est": [
+     "CUER",
+     "LATA",
+     "RIOP",
+     "TOTO",
+     "ZHUD"
+    ],
+    "e1": 35.0,
+    "s1": 3.2,
+    "e2": -20.8,
+    "s2": 7.1,
+    "th": 71.4,
+    "sth": 3.7
+   },
+   {
+    "id": 4,
+    "nombre": "Puná",
+    "est": [
+     "CUEC",
+     "CUER",
+     "GPH1",
+     "GYEC",
+     "MACH",
+     "NARI",
+     "PROG",
+     "TU01",
+     "ZHUD"
+    ],
+    "e1": 35.3,
+    "s1": 3.0,
+    "e2": -24.3,
+    "s2": 2.8,
+    "th": 88.1,
+    "sth": 2.1
+   },
+   {
+    "id": 5,
+    "nombre": "Napo",
+    "est": [
+     "AHUA",
+     "AUCA",
+     "CNJO",
+     "ELCH",
+     "HUAC",
+     "LIMO",
+     "PUYX"
+    ],
+    "e1": 14.1,
+    "s1": 4.0,
+    "e2": -20.3,
+    "s2": 4.4,
+    "th": 84.1,
+    "sth": 5.7
+   },
+   {
+    "id": 6,
+    "nombre": "Cutucú",
+    "est": [
+     "CUEC",
+     "HONA",
+     "MONT",
+     "SNTI",
+     "TOTO"
+    ],
+    "e1": 3.1,
+    "s1": 3.1,
+    "e2": -30.3,
+    "s2": 5.1,
+    "th": 123.8,
+    "sth": 4.5
+   },
+   {
+    "id": 9,
+    "nombre": "Quito–Latacunga",
+    "est": [
+     "CULA",
+     "HSPR",
+     "LATA",
+     "MOCA",
+     "PAPA"
+    ],
+    "e1": 3.5,
+    "s1": 4.8,
+    "e2": -51.1,
+    "s2": 7.3,
+    "th": 113.5,
+    "sth": 4.2
+   }
+  ]
+ },
+ "sustituciones": {
+  "PUYX": "PUYO"
+ },
+ "omegas": {
+  "cita": "ITRF2008-PMM, Altamimi et al. (2012), como está en el archivo ITRF2008 de PROJ (mas/año)",
+  "SOAM": [
+   -0.243,
+   -0.311,
+   -0.154
+  ],
+  "NAZC": [
+   -0.33,
+   -1.551,
+   1.625
+  ]
+ },
+ "polos": {
+  "cita": "Jarrin et al. (2023), tabla 1, respecto de Sudamérica (lon, lat, °/Ma, σ de la tasa)",
+  "NAW": {
+   "nombre": "Norte de los Andes Oeste",
+   "polo": [
+    -129.63,
+    62.25,
+    0.079
+   ],
+   "s": 0.005
+  },
+  "UIOL": {
+   "nombre": "Quito–Latacunga",
+   "polo": [
+    -80.63,
+    3.6,
+    0.621
+   ],
+   "s": 0.155
+  },
+  "EPSUB": {
+   "nombre": "Subandino",
+   "polo": [
+    -70.27,
+    3.65,
+    0.14
+   ],
+   "s": 0.012
+  },
+  "PFW": {
+   "nombre": "Antearco peruano Oeste",
+   "polo": [
+    -69.4,
+    9.45,
+    0.125
+   ],
+   "s": 0.005
+  }
+ },
+ "texto_tamay": {
+  "cita": "Magnitudes (mm/año) escritas en el texto de Tamay et al. (2021), secciones 4 y 5",
+  "v": {
+   "AHUA": 3.9,
+   "LUMD": 3.5,
+   "SNTI": 4.3,
+   "MONT": 1.8,
+   "PUYO": 3.5,
+   "AUCA": 2.3,
+   "LORO": 1.7,
+   "HENO": 2.2,
+   "TETE": 16.6,
+   "JER1": 8.9,
+   "LITS": 13.4,
+   "TURI": 14.5,
+   "PAPA": 9.9,
+   "LITA": 12.3,
+   "UNGU": 12.1,
+   "CUEL": 12.5,
+   "LACH": 10.1,
+   "RETU": 10.0,
+   "CONE": 7.9,
+   "LATA": 9.3,
+   "RIOP": 5.3,
+   "REVE": 4.0,
+   "TOTO": 5.7,
+   "ZHUD": 6.0,
+   "GUAQ": 4.5,
+   "ZAMO": 4.5,
+   "CAJA": 5.1,
+   "GONZ": 4.0,
+   "CUEC": 4.5,
+   "HONA": 3.8,
+   "LJEC": 4.5,
+   "CAPA": 25.9,
+   "PTGL": 24.3,
+   "PDNS": 19.4,
+   "RVRD": 21.7,
+   "MUIS": 20.6,
+   "PTEC": 13.1,
+   "CHIS": 17.0,
+   "FLFR": 15.3,
+   "ANCO": 9.9,
+   "PTQT": 15.8,
+   "SNLR": 15.2,
+   "SFCO": 13.0,
+   "SALN": 13.7,
+   "QNDE": 15.8,
+   "PROG": 10.3,
+   "LCOL": 13.4,
+   "PAJA": 12.3,
+   "BALZ": 10.6,
+   "MINA": 10.8,
+   "DAUL": 11.1,
+   "JUJA": 10.1,
+   "PUEB": 10.3,
+   "MOCA": 10.1,
+   "SRAM": 13.1,
+   "BUFE": 7.3,
+   "MIRD": 9.2,
+   "IGNA": 10.6,
+   "CAME": 9.9,
+   "HUAC": 5.0
+  }
+ }
+}
