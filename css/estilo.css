@@ -393,3 +393,5 @@ th { text-transform: none; letter-spacing: 0; }
 #leyenda { border-color: #ddd8cc; }
 #leyenda .barra-color-etq { color: #5f6368; }
 .logo .l-falla { stroke: #1f2328; }
+/* Con zoom fraccionario quedan rendijas entre los cuadros del mapa base: se solapan un poco. */
+.leaflet-container .leaflet-tile { width: 256.8px !important; height: 256.8px !important; }

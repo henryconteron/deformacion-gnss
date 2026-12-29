@@ -4,7 +4,7 @@
   var N = NUCLEO, S = STRAIN, C = COLORES, D = DATOS;
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (t) { return String(t).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
-  var f = function (v, n) { return isFinite(v) ? v.toFixed(n === undefined ? 1 : n).replace("-", "−") : "–"; };
+  var f = function (v, n) { return isFinite(v) ? v.toFixed(n === undefined ? 1 : n).replace(/^-(?=[0.]*$)/, "").replace("-", "−") : "–"; };
   var AZUL = "#214c8c", ROJO = "#bd3a2b", CLAVE = "deformacion-gnss-1";
   var OM = { soam: D.pub.omegas.SOAM.map(function (x) { return x * N.MAS; }), nazca: D.pub.omegas.NAZC.map(function (x) { return x * N.MAS; }), igs: [0, 0, 0] };
   var ORIENTE = ["AHUA", "AU14", "AUCA", "CNJO", "HENO", "LORO", "LUMD", "MONT"];
